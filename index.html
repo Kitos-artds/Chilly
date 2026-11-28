@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chilly — форум и сообщество</title>
+<style>
+:root{
+  --bg:#f4f6ff;--surface:rgba(255,255,255,.66);--surface-strong:rgba(255,255,255,.88);
+  --text:#20243a;--muted:#737b98;--line:rgba(115,126,170,.18);
+  --blue:#6688ff;--pink:#ed83c7;--shadow:0 18px 55px rgba(69,83,150,.13);
+  --glass:blur(22px) saturate(155%);
+}
+body.dark{
+  --bg:#101321;--surface:rgba(31,37,62,.66);--surface-strong:rgba(31,37,62,.91);
+  --text:#f2f3ff;--muted:#a6aecb;--line:rgba(177,185,235,.15);
+  --blue:#829cff;--pink:#ef91d0;--shadow:0 18px 55px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);
+ background:radial-gradient(circle at 8% 5%,rgba(111,153,255,.24),transparent 30%),radial-gradient(circle at 92% 10%,rgba(244,135,207,.23),transparent 28%),var(--bg);transition:.25s}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:13px max(4vw,18px);background:var(--surface);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-bottom:1px solid var(--line)}
+.brand{font-size:27px;font-weight:850;letter-spacing:-1.5px;background:linear-gradient(110deg,#5f83ff,#e77bc6);color:transparent;background-clip:text}
+.top-actions{display:flex;gap:9px;align-items:center}
+button,.btn{border:0;border-radius:14px;padding:10px 15px;color:white;background:linear-gradient(110deg,#6688ff,#d77ed0);font-weight:700;box-shadow:0 7px 20px rgba(117,123,238,.2)}
+button.secondary{color:var(--text);background:var(--surface-strong);border:1px solid var(--line);box-shadow:none}
+button.ghost{color:var(--muted);background:transparent;box-shadow:none;padding:8px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.layout{width:min(1180px,94vw);margin:28px auto;display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:20px;align-items:start}
+.glass{background:var(--surface);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:24px}
+.sidebar,.rightbar{padding:17px;position:sticky;top:86px}
+.navitem{width:100%;display:flex;align-items:center;gap:11px;padding:12px;margin:3px 0;border-radius:14px;text-align:left;background:transparent;color:var(--muted);box-shadow:none}
+.navitem.active,.navitem:hover{background:linear-gradient(100deg,rgba(102,136,255,.15),rgba(237,131,199,.13));color:var(--text)}
+.navitem span:first-child{font-size:19px;width:24px;text-align:center}
+main{min-width:0}
+.welcome{padding:22px 24px;margin-bottom:18px;background:linear-gradient(120deg,rgba(102,136,255,.18),rgba(237,131,199,.17)),var(--surface)}
+.welcome h1{margin:0 0 7px;font-size:26px;letter-spacing:-.7px}
+.muted{color:var(--muted)}
+.composer{padding:18px;margin-bottom:18px}
+.composer-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;color:white;font-weight:800;background:linear-gradient(135deg,#6688ff,#ed83c7);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+textarea,input{width:100%;border:1px solid var(--line);background:var(--surface-strong);color:var(--text);border-radius:14px;padding:12px;outline:none}
+textarea:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(102,136,255,.12)}
+textarea{resize:vertical;min-height:88px}
+.composer-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.file-label{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid var(--line);border-radius:13px;color:var(--muted);cursor:pointer}
+.file-label input{display:none}.media-preview{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.media-preview img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.post{padding:18px;margin-bottom:16px}
+.post-head{display:flex;align-items:center;gap:10px}
+.post-user{font-weight:800}
+.post-time{font-size:12px;color:var(--muted)}
+.post-text{line-height:1.55;white-space:pre-wrap;margin:15px 0}.mention{color:var(--blue);font-weight:800;text-decoration:none}.mention:hover{text-decoration:underline}.mention-suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:8px 0}.mention-suggestions button{font-size:12px;padding:7px 10px}.mention-suggestions:empty{display:none}
+.post-media{width:100%;max-height:520px;object-fit:contain;border-radius:17px;background:rgba(0,0,0,.06);margin:4px 0 10px}.post-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}.post-gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:rgba(0,0,0,.06)}@media(max-width:480px){.post-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.post-actions button{font-size:13px;padding:8px 11px}
+.comments{margin-top:13px;padding:13px;border-radius:17px;background:rgba(125,139,190,.08)}
+.comment{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.comment:last-child{border:0}
+.comment-form{display:flex;gap:8px;margin-top:10px}
+.comment-form input{min-width:0}
+.comment-form button{white-space:nowrap}
+.mention-btn{background:var(--surface-strong);color:var(--text);border:1px solid var(--line);box-shadow:none;padding:8px 10px}
+.mention{color:var(--blue);font-weight:700}
+.profile{padding:22px;margin-bottom:18px;text-align:center}
+.profile .avatar{width:76px;height:76px;font-size:25px;margin:0 auto 10px}
+.profile h2{margin:5px 0}
+.stats{display:flex;justify-content:center;gap:20px;margin:15px 0;color:var(--muted);font-size:13px}
+.stats b{display:block;color:var(--text);font-size:18px}
+.section-title{font-size:15px;margin:4px 0 13px}
+.person{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:13px}
+.person .avatar{width:34px;height:34px;font-size:12px}
+.person div:nth-child(2){min-width:0;flex:1}
+.person button{padding:7px 9px;font-size:11px}
+.dm-layout{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);gap:14px;min-height:520px}.dm-list,.dm-chat{padding:16px;min-width:0}.dm-item{display:flex;align-items:center;gap:10px;padding:11px;border-radius:15px;cursor:pointer;border:1px solid transparent;margin:5px 0}.dm-item:hover,.dm-item.active{background:rgba(102,136,255,.12);border-color:var(--line)}.dm-item-info{min-width:0;flex:1}.dm-item-info b,.dm-item-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-bubble{max-width:82%;padding:11px 14px;border-radius:17px;margin:9px 0;background:rgba(125,139,190,.13);white-space:pre-wrap;overflow-wrap:anywhere}.dm-bubble.mine{margin-left:auto;background:linear-gradient(110deg,rgba(102,136,255,.22),rgba(237,131,199,.2))}.dm-time{font-size:10px;color:var(--muted);margin-top:5px}.dm-messages{height:365px;overflow:auto;padding:8px;border-radius:15px;background:rgba(125,139,190,.06)}.dm-compose{display:flex;gap:8px;margin-top:12px}.dm-compose input{min-width:0}.dm-compose button{white-space:nowrap}@media(max-width:620px){.dm-layout{grid-template-columns:1fr}.dm-list{max-height:210px;overflow:auto}.dm-messages{height:320px}}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;z-index:30;background:rgba(13,17,35,.48);display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(420px,100%);padding:24px;background:var(--surface-strong);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:25px;box-shadow:0 25px 80px rgba(0,0,0,.25)}
+.modal h2{margin:0 0 7px}
+.modal input{margin:8px 0}
+.modal .wide{width:100%;margin-top:10px}
+.modal-switch{text-align:center;margin-top:15px;font-size:13px;color:var(--muted)}
+.modal-switch a{color:var(--blue);cursor:pointer;font-weight:700}
+.notice{font-size:12px;color:var(--muted);line-height:1.45;margin-top:14px}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:50;padding:12px 17px;border-radius:14px;background:var(--surface-strong);border:1px solid var(--line);box-shadow:var(--shadow);display:none}
+@media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr)}.rightbar{display:none}}
+@media(max-width:620px){.layout{display:block;width:94vw;margin:16px auto}.sidebar{position:static;display:flex;overflow:auto;padding:8px;margin-bottom:14px}.navitem{width:auto;white-space:nowrap;margin:0 3px}.navitem span:last-child{display:none}.topbar{padding:11px 4vw}.welcome h1{font-size:22px}.post,.composer{padding:14px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">❄ Chilly</div>
+  <div class="top-actions">
+    <button class="secondary" id="themeBtn" title="Сменить тему">🌙</button>
+    <button id="authBtn">Войти</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar glass">
+    <button class="navitem active" data-view="feed"><span>🏠</span><span>Лента</span></button>
+    <button class="navitem" data-view="questions"><span>💭</span><span>Вопросы</span></button>
+    <button class="navitem" data-view="friends"><span>👥</span><span>Друзья</span></button>
+    <button class="navitem" data-view="messages"><span>💬</span><span>Сообщения</span></button>
+    <button class="navitem" data-view="profile"><span>👤</span><span>Мой профиль</span></button>
+  </aside>
+
+  <main>
+    <section class="welcome glass">
+      <h1>Твоя площадка для общения ✨</h1>
+      <div class="muted">Задавай вопросы, делись моментами и находи друзей.</div>
+    </section>
+
+    <section class="composer glass" id="composer">
+      <div class="composer-head"><div class="avatar" id="composerAvatar">?</div><div><b id="composerName">Гость</b><div class="post-time">Что нового?</div></div></div>
+      <textarea id="postText" placeholder="Напиши вопрос или поделись мыслью... Используй @, чтобы отметить участника"></textarea><div class="mention-suggestions" id="postMentions"></div>
+      <button class="mention-btn" onclick="mentionInto('postText')">@ Отметить участника</button>
+      <div class="composer-tools">
+        <label class="file-label">🖼️ Добавить фото <input id="mediaInput" type="file" accept="image/*"></label>
+        <span class="muted" id="fileName" style="font-size:12px">До 9 фотографий</span>
+        <button id="publishBtn">Опубликовать</button>
+      </div>
+      <div class="media-preview" id="mediaPreview"></div>
+    </section>
+
+    <section id="content"></section>
+  </main>
+
+  <aside class="rightbar glass">
+    <h3 class="section-title">🌟 Участники Chilly</h3>
+    <div id="peopleList"></div>
+    <p class="notice">Пользователи и публикации загружаются онлайн.</p>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <h2 id="modalTitle">Добро пожаловать!</h2>
+    <p class="muted" id="modalSubtitle">Войди или создай аккаунт Chilly.</p>
+    <input id="authName" placeholder="Имя пользователя" autocomplete="username">
+    <input id="authEmail" type="email" placeholder="Электронная почта" autocomplete="email">
+    <input id="authPassword" type="password" placeholder="Пароль" autocomplete="current-password">
+    <button class="wide" id="submitAuth">Войти</button>
+    <div class="modal-switch"><span id="switchText">Нет аккаунта?</span> <a id="switchMode">Зарегистрироваться</a></div>
+    <div class="notice">Аккаунт и публикации синхронизируются через Firebase. Не используй чужой пароль.</div>
+    <button class="secondary wide" id="closeModal">Закрыть</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDCZLsJBN9kKru7dgNVBfPo486Kjfrz79k",
+  authDomain: "chilly-51596.firebaseapp.com",
+  projectId: "chilly-51596",
+  storageBucket: "chilly-51596.firebasestorage.app",
+  messagingSenderId: "583411700264",
+  appId: "1:583411700264:web:8bb33f06e711dd5e215b1d",
+  measurementId: "G-BHXPCYWDSY"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+const $ = s => document.querySelector(s);
+let users = [], posts = [], messages = [], friendships = [], friendRequests = [];
+let activeChat = null, currentUser = null, mode = 'login', currentView = 'feed', selectedMedia = [], profileTarget = null;
+let unsubscribers = [], chatUnsub = null;
+const serverNow = () => firebase.firestore.FieldValue.serverTimestamp();
+const stamp = v => v?.toDate ? v.toDate().getTime() : (typeof v === 'number' ? v : Date.now());
+const pairId = (a,b) => [a,b].sort().join('__');
+function toast(message){const el=$('#toast');el.textContent=message;el.style.display='block';setTimeout(()=>el.style.display='none',2800);}
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function me(){return users.find(u=>u.id===currentUser?.uid)||null;}
+function avatar(user){return `<div class="avatar">${escapeHtml((user?.name||'?').slice(0,1).toUpperCase())}</div>`;}
+function formatTime(t){return new Date(stamp(t)).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+function isFriend(id){return friendships.some(f=>f.members?.includes(currentUser?.uid)&&f.members?.includes(id));}
+function friendIds(){return friendships.filter(f=>f.members?.includes(currentUser?.uid)).map(f=>f.members.find(id=>id!==currentUser.uid));}
+function clearListeners(){unsubscribers.forEach(fn=>fn());unsubscribers=[];if(chatUnsub){chatUnsub();chatUnsub=null;}}
+function startListeners(){
+  clearListeners(); if(!currentUser)return;
+  unsubscribers.push(db.collection('users').onSnapshot(s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));updateHeader();renderPeople();render();},e=>toast('Не удалось загрузить пользователей: '+e.message)));
+  unsubscribers.push(db.collection('posts').orderBy('created','desc').limit(100).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...d.data(),created:stamp(d.data().created)}));render();},e=>toast('Ошибка загрузки ленты: '+e.message)));
+  unsubscribers.push(db.collection('friendships').where('members','array-contains',currentUser.uid).onSnapshot(s=>{friendships=s.docs.map(d=>({id:d.id,...d.data()}));friendships.forEach(f=>db.collection('chats').doc(f.id).set({members:f.members,updated:serverNow()},{merge:true}).catch(err=>console.warn('chat init',err)));render();},e=>toast('Ошибка списка друзей: '+e.message)));
+  unsubscribers.push(db.collection('friendRequests').where('toUid','==',currentUser.uid).onSnapshot(s=>{friendRequests=[...friendRequests.filter(x=>x.fromUid===currentUser.uid),...s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='pending')];render();},e=>console.warn(e)));
+  unsubscribers.push(db.collection('friendRequests').where('fromUid','==',currentUser.uid).onSnapshot(s=>{const sent=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='pending');friendRequests=[...friendRequests.filter(x=>x.toUid===currentUser.uid),...sent];render();},e=>console.warn(e)));
+}
+function updateHeader(){const user=me();$('#authBtn').textContent=user?'Выйти':'Войти';$('#composerName').textContent=user?user.name:'Гость';$('#composerAvatar').textContent=user?user.name[0].toUpperCase():'?';$('#composer').style.opacity=user?'1':'.75';}
+function openAuth(){mode='login';$('#authModal').classList.add('show');renderAuthMode();}
+function renderAuthMode(){$('#modalTitle').textContent=mode==='login'?'С возвращением!':'Создать аккаунт';$('#modalSubtitle').textContent=mode==='login'?'Войди в свой аккаунт Chilly.':'Присоединяйся к сообществу Chilly.';$('#submitAuth').textContent=mode==='login'?'Войти':'Зарегистрироваться';$('#switchText').textContent=mode==='login'?'Нет аккаунта?':'Уже есть аккаунт?';$('#switchMode').textContent=mode==='login'?'Зарегистрироваться':'Войти';$('#authName').classList.toggle('hidden',mode==='login');}
+$('#authBtn').onclick=async()=>{if(currentUser){await auth.signOut();return;}openAuth();};
+$('#closeModal').onclick=()=>$('#authModal').classList.remove('show');
+$('#switchMode').onclick=()=>{mode=mode==='login'?'register':'login';renderAuthMode();};
+$('#submitAuth').onclick=async()=>{
+  const name=$('#authName').value.trim(),email=$('#authEmail').value.trim(),pass=$('#authPassword').value;
+  const btn=$('#submitAuth');btn.disabled=true;
+  try{
+    if(mode==='register'){
+      if(name.length<3||name.length>24){toast('Имя должно содержать от 3 до 24 символов');return;}
+      if(!email||pass.length<6){toast('Укажи почту и пароль минимум из 6 символов');return;}
+      // Сначала создаём аккаунт Firebase Authentication.
+      // Проверка имени ДО входа вызывала Missing or insufficient permissions,
+      // потому что Firestore запрещал гостю читать коллекцию users.
+      const cred=await auth.createUserWithEmailAndPassword(email,pass);
+      try{
+        const taken=await db.collection('users').where('nameLower','==',name.toLowerCase()).limit(1).get();
+        if(!taken.empty){
+          await cred.user.delete();
+          toast('Такое имя уже занято. Выбери другое.');
+          return;
+        }
+        await db.collection('users').doc(cred.user.uid).set({name,nameLower:name.toLowerCase(),created:serverNow(),bio:''});
+      }catch(profileError){
+        // Не оставляем Auth-аккаунт без профиля, если Firestore отклонил запись.
+        await cred.user.delete().catch(()=>{});
+        throw profileError;
+      }
+      toast('Аккаунт создан!');
+    }else{
+      if(!email||!pass){toast('Введи почту и пароль');return;}
+      await auth.signInWithEmailAndPassword(email,pass);toast('Ты вошёл в Chilly!');
+    }
+    $('#authModal').classList.remove('show');$('#authName').value='';$('#authEmail').value='';$('#authPassword').value='';
+  }catch(e){console.error(e);const messages={'auth/email-already-in-use':'Эта почта уже зарегистрирована.','auth/invalid-email':'Проверь адрес электронной почты.','auth/weak-password':'Пароль должен содержать минимум 6 символов.','auth/user-not-found':'Аккаунт с такой почтой не найден.','auth/wrong-password':'Неверный пароль.','auth/invalid-credential':'Неверная почта или пароль.','auth/too-many-requests':'Слишком много попыток. Попробуй позже.'};toast(messages[e.code]||('Ошибка Firebase: '+e.message));}
+  finally{btn.disabled=false;}
+};
+auth.onAuthStateChanged(user=>{currentUser=user;users=[];posts=[];friendships=[];friendRequests=[];if(user){startListeners();}else{clearListeners();users=[];posts=[];friendships=[];friendRequests=[];messages=[];activeChat=null;render();}updateHeader();});
+$('#postText').oninput=()=>{};
+$('#mediaInput').onchange=e=>{
+  const file=e.target.files?.[0];e.target.value='';if(!file)return;
+  if(selectedMedia.length>=9){toast('В одной публикации максимум 9 фотографий');return;}
+  if(!file.type.startsWith('image/')){toast('Можно выбрать только изображение');return;}
+  if(file.size>12*1024*1024){toast('Файл слишком большой. Максимум 12 МБ до сжатия.');return;}
+  selectedMedia.push(file);updateMediaPreview();
+};
+function updateMediaPreview(){
+  $('#fileName').textContent=selectedMedia.length?`Выбрано фотографий: ${selectedMedia.length}/9`:'До 9 фотографий';
+  $('#mediaPreview').innerHTML='';
+  selectedMedia.forEach((file,index)=>{const img=document.createElement('img');img.alt=`Фото ${index+1}`;img.src=URL.createObjectURL(file);img.title=`Фото ${index+1}`;$('#mediaPreview').appendChild(img);});
+}
+function compressPhoto(file){
+  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Не удалось прочитать фотографию'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('Не удалось открыть фотографию'));img.onload=()=>{const scale=Math.min(1,1440/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Не удалось сжать фотографию')),'image/jpeg',0.78);};img.src=reader.result;};reader.readAsDataURL(file);});
+}
+function uploadPhotoWithProgress(blob,ref,index,total,button){
+  return new Promise((resolve,reject)=>{
+    const task=ref.put(blob,{contentType:'image/jpeg'});
+    let settled=false;
+    const timer=setTimeout(()=>{
+      if(settled)return;settled=true;task.cancel();reject(new Error('Загрузка не ответила за 60 секунд. Проверь Storage, интернет и правила доступа.'));
+    },60000);
+    task.on('state_changed',snapshot=>{
+      const percent=snapshot.totalBytes?Math.round(snapshot.bytesTransferred/snapshot.totalBytes*100):0;
+      button.textContent=`Фото ${index}/${total}: ${percent}%`;
+    },error=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      const hints={
+        'storage/unauthorized':'Firebase Storage запретил загрузку. Проверьте правила Storage и вход в аккаунт.',
+        'storage/bucket-not-found':'Не найден Storage bucket. Проверьте storageBucket в конфигурации Firebase и создание Storage.',
+        'storage/unknown':'Firebase Storage вернул неизвестную ошибку. Проверьте консоль браузера и доступность Storage.',
+        'storage/canceled':'Загрузка была отменена.',
+        'storage/retry-limit-exceeded':'Не удалось загрузить фото из-за сети. Проверьте соединение и повторите попытку.'
+      };
+      reject(new Error(hints[error.code]||`${error.code||'Ошибка Storage'}: ${error.message||'не удалось загрузить фото'}`));
+    },async()=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      try{resolve(await task.snapshot.ref.getDownloadURL());}catch(error){reject(error);}
+    });
+  });
+}
+$('#publishBtn').onclick=async()=>{
+  if(!currentUser){openAuth();toast('Сначала войди в аккаунт');return;}
+  const text=$('#postText').value.trim();if(!text&&!selectedMedia.length){toast('Добавь текст или фотографии');return;}
+  const btn=$('#publishBtn');btn.disabled=true;const original=btn.textContent;let uploadedRefs=[];
+  try{
+    const postRef=db.collection('posts').doc();const mediaUrls=[];
+    for(let i=0;i<selectedMedia.length;i++){
+      btn.textContent=`Подготавливаю фото ${i+1}/${selectedMedia.length}…`;
+      const blob=await compressPhoto(selectedMedia[i]);
+      const ref=storage.ref(`posts/${currentUser.uid}/${postRef.id}/${i+1}.jpg`);uploadedRefs.push(ref);
+      const url=await uploadPhotoWithProgress(blob,ref,i+1,selectedMedia.length,btn);
+      mediaUrls.push(url);
+    }
+    btn.textContent='Сохраняю публикацию…';
+    await postRef.set({authorId:currentUser.uid,text,created:serverNow(),comments:[],mediaUrls});
+    $('#postText').value='';selectedMedia=[];$('#mediaPreview').innerHTML='';updateMediaPreview();toast('Публикация опубликована!');
+  }catch(e){
+    console.error('Chilly photo upload error:',e);
+    await Promise.all(uploadedRefs.map(ref=>ref.delete().catch(()=>{})));
+    toast('Не удалось опубликовать: '+(e.message||'ошибка загрузки'));
+  }finally{btn.disabled=false;btn.textContent=original;}
+};
+function mentionInto(inputId){toast('Упоминания подключим после базовой онлайн-версии.');}
+function formatMentions(text){return escapeHtml(text);}
+function follow(){toast('Подписки добавим следующим обновлением.');}
+async function friend(userId){if(!currentUser){openAuth();return;}if(userId===currentUser.uid)return;const existing=friendRequests.find(r=>r.fromUid===currentUser.uid&&r.toUid===userId&&r.status==='pending');if(existing){toast('Заявка уже отправлена');return;}if(isFriend(userId)){toast('Вы уже друзья');return;}try{await db.collection('friendRequests').doc(currentUser.uid+'__'+userId).set({fromUid:currentUser.uid,toUid:userId,status:'pending',created:serverNow()});toast('Заявка в друзья отправлена!');}catch(e){toast('Не удалось отправить заявку: '+e.message);}}
+async function respondFriend(requestId,accept){try{const ref=db.collection('friendRequests').doc(requestId);const snap=await ref.get();if(!snap.exists)return;const req=snap.data();if(req.toUid!==currentUser.uid)return;await db.runTransaction(async tx=>{tx.update(ref,{status:accept?'accepted':'declined',responded:serverNow()});if(accept){const fid=pairId(req.fromUid,req.toUid);tx.set(db.collection('friendships').doc(fid),{members:[req.fromUid,req.toUid].sort(),created:serverNow()});}});toast(accept?'Вы теперь друзья!':'Заявка отклонена');}catch(e){toast('Ошибка: '+e.message);}}
+function openProfile(id){profileTarget=id;currentView='profile';document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view==='profile'));render();}
+function renderPeople(){const others=users.filter(u=>u.id!==currentUser?.uid);$('#peopleList').innerHTML=others.length?others.slice(0,7).map(u=>`<div class="person">${avatar(u)}<div><b>${escapeHtml(u.name)}</b><div class="post-time">Участник Chilly</div></div><button class="secondary" onclick="openProfile('${u.id}')">Открыть</button></div>`).join(''):'<div class="muted" style="font-size:13px">Пока здесь тихо. Пригласи друзей!</div>';}
+function renderProfile(){const user=users.find(u=>u.id===(profileTarget||currentUser?.uid));if(!user)return '<div class="glass empty">Профиль загружается или не найден.</div>';const mine=user.id===currentUser?.uid,count=posts.filter(p=>p.authorId===user.id).length;const incoming=friendRequests.find(r=>r.fromUid===user.id&&r.toUid===currentUser?.uid&&r.status==='pending');const outgoing=friendRequests.find(r=>r.fromUid===currentUser?.uid&&r.toUid===user.id&&r.status==='pending');return `<div class="profile glass">${avatar(user)}<h2>${escapeHtml(user.name)}</h2><div class="muted">Участник Chilly</div><div class="stats"><div><b>${count}</b>публикаций</div><div><b>${mine?friendIds().length:'—'}</b>друзей</div></div>${mine?'<div class="notice">Твой публичный профиль виден участникам Chilly.</div>':isFriend(user.id)?`<button class="secondary" onclick="openChat('${user.id}')">💬 Написать</button><button class="secondary" onclick="removeFriend('${user.id}')">Удалить из друзей</button>`:incoming?`<button onclick="respondFriend('${incoming.id}',true)">Принять заявку</button> <button class="secondary" onclick="respondFriend('${incoming.id}',false)">Отклонить</button>`:outgoing?'<button class="secondary" disabled>Заявка отправлена</button>':`<button onclick="friend('${user.id}')">＋ Добавить в друзья</button>`}</div><h3 class="section-title">Публикации</h3>${renderPosts(posts.filter(p=>p.authorId===user.id))}`;}
+async function removeFriend(id){if(!confirm('Удалить пользователя из друзей?'))return;try{await db.collection('friendships').doc(pairId(currentUser.uid,id)).delete();toast('Пользователь удалён из друзей');render();}catch(e){toast('Ошибка: '+e.message);}}
+function renderPosts(list){if(!list.length)return '<div class="glass empty">Здесь пока нет публикаций. Самое время начать! ❄️</div>';return list.map(p=>{const author=users.find(u=>u.id===p.authorId)||{name:'Участник'};const comments=p.comments||[];const photos=Array.isArray(p.mediaUrls)?p.mediaUrls:[];const gallery=photos.length?`<div class="post-gallery">${photos.map((url,i)=>`<a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img src="${escapeHtml(url)}" alt="Фото ${i+1}" loading="lazy"></a>`).join('')}</div>`:'';return `<article class="post glass"><div class="post-head">${avatar(author)}<div><div class="post-user"><a href="#" style="color:inherit;text-decoration:none" onclick="event.preventDefault();openProfile('${author.id}')">${escapeHtml(author.name)}</a></div><div class="post-time">${formatTime(p.created)}</div></div></div><div class="post-text">${formatMentions(p.text||'')}</div>${gallery}<div class="post-actions"><button class="secondary" onclick="toggleComments('${p.id}')">💬 Ветка (${comments.length})</button>${currentUser&&currentUser.uid!==p.authorId?`<button class="secondary" onclick="openProfile('${author.id}')">👤 Профиль</button>`:''}${currentUser?.uid===p.authorId?`<button class="secondary" onclick="deletePost('${p.id}')">🗑 Удалить</button>`:''}</div><div class="comments ${p.showComments?'':'hidden'}" id="comments-${p.id}"><b>Форумная ветка</b><div>${comments.map(c=>`<div class="comment"><b>${escapeHtml(c.name||'Участник')}:</b> ${escapeHtml(c.text)} <span class="post-time">${formatTime(c.created)}</span></div>`).join('')||'<div class="muted" style="font-size:13px;margin-top:8px">Пока нет комментариев.</div>'}</div><div class="comment-form"><input id="comment-${p.id}" placeholder="Написать комментарий…"><button onclick="addComment('${p.id}')">Отправить</button></div></div></article>`;}).join('');}
+function toggleComments(id){const p=posts.find(x=>x.id===id);if(p){p.showComments=!p.showComments;render();}}
+async function addComment(id){if(!currentUser){openAuth();return;}const input=$('#comment-'+id),text=input?.value.trim();if(!text)return;try{await db.collection('posts').doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({userId:currentUser.uid,name:me()?.name||'Участник',text,created:Date.now()})});toast('Комментарий добавлен');}catch(e){toast('Не удалось добавить комментарий: '+e.message);}}
+async function deletePost(id){if(!confirm('Удалить эту публикацию?'))return;try{const post=posts.find(p=>p.id===id);if(post?.authorId!==currentUser?.uid)return;await db.collection('posts').doc(id).delete();await storage.ref(`posts/${currentUser.uid}/${id}`).listAll().then(r=>Promise.all(r.items.map(x=>x.delete()))).catch(()=>{});toast('Публикация удалена');}catch(e){toast('Ошибка удаления: '+e.message);}}
+function chatKey(a,b){return pairId(a,b);}
+function openChat(userId){if(!currentUser){openAuth();return;}if(!isFriend(userId)){toast('Сначала нужно стать друзьями');return;}activeChat=chatKey(currentUser.uid,userId);currentView='messages';profileTarget=null;document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view==='messages'));render();}
+async function sendDM(){if(!currentUser||!activeChat)return;const input=$('#dmInput'),text=input?.value.trim();if(!text)return;const ids=activeChat.split('__');if(!ids.includes(currentUser.uid)||!isFriend(ids.find(x=>x!==currentUser.uid))){toast('Чат недоступен');return;}try{const chatRef=db.collection('chats').doc(activeChat);await chatRef.set({members:ids,updated:serverNow()},{merge:true});await chatRef.collection('messages').add({senderId:currentUser.uid,text,created:serverNow()});input.value='';}catch(e){toast('Не удалось отправить сообщение: '+e.message);}}
+function deleteChat(){toast('Удаление переписки пока отключено, чтобы случайно не стереть сообщения у обоих участников.');}
+function renderMessages(){const user=me();if(!user)return '<div class="glass empty">Войди в аккаунт, чтобы пользоваться личными сообщениями.</div>';const ids=friendIds();const friendUsers=ids.map(id=>users.find(u=>u.id===id)).filter(Boolean);if(activeChat&&!ids.some(id=>chatKey(user.id,id)===activeChat))activeChat=null;if(!activeChat&&friendUsers.length)activeChat=chatKey(user.id,friendUsers[0].id);const list=friendUsers.map(other=>`<div class="dm-item ${activeChat===chatKey(user.id,other.id)?'active':''}" onclick="activeChat='${chatKey(user.id,other.id)}';render()">${avatar(other)}<div class="dm-item-info"><b>${escapeHtml(other.name)}</b><small class="muted">Открыть личный чат</small></div></div>`).join('');const otherId=activeChat?.split('__').find(id=>id!==user.id),other=users.find(u=>u.id===otherId);return `<div class="dm-layout"><section class="dm-list glass"><h3 class="section-title">👥 Друзья</h3>${list||'<div class="muted" style="font-size:13px">Сначала добавь кого-нибудь в друзья.</div>'}</section><section class="dm-chat glass"><div class="post-head" style="margin-bottom:12px">${other?`${avatar(other)}<div><b>${escapeHtml(other.name)}</b><div class="post-time">Личная переписка</div></div>`:'<b>💬 Личное</b>'}</div><div class="dm-messages" id="dmMessages">${activeChat?'<div class="empty">Загружаем сообщения…</div>':'<div class="empty">Выбери друга слева.</div>'}</div>${activeChat?`<div class="dm-compose"><input id="dmInput" placeholder="Напиши сообщение…" onkeydown="if(event.key==='Enter')sendDM()"><button onclick="sendDM()">Отправить</button></div>`:''}</section></div>`;}
+function watchChat(){if(chatUnsub){chatUnsub();chatUnsub=null;}const box=$('#dmMessages');if(!box||!activeChat)return;const chatId=activeChat;chatUnsub=db.collection('chats').doc(chatId).collection('messages').orderBy('created').limit(100).onSnapshot(s=>{if(activeChat!==chatId)return;const otherId=chatId.split('__').find(id=>id!==currentUser.uid),other=users.find(u=>u.id===otherId);box.innerHTML=s.docs.map(d=>{const m=d.data();return `<div class="dm-bubble ${m.senderId===currentUser.uid?'mine':''}">${escapeHtml(m.text)}<div class="dm-time">${m.senderId===currentUser.uid?'Вы':escapeHtml(other?.name||'Друг')} · ${formatTime(m.created)}</div></div>`;}).join('')||'<div class="empty">Начни переписку!</div>';box.scrollTop=box.scrollHeight;},e=>toast('Ошибка загрузки сообщений: '+e.message));}
+function render(){updateHeader();renderPeople();const content=$('#content');if(currentView!=='messages'&&chatUnsub){chatUnsub();chatUnsub=null;}if(currentView==='profile'){content.innerHTML=renderProfile();return;}if(currentView==='messages'){content.innerHTML=renderMessages();watchChat();return;}if(currentView==='friends'){const ids=friendIds();const requests=friendRequests.filter(r=>r.toUid===currentUser?.uid&&r.status==='pending');content.innerHTML=`<div class="glass" style="padding:18px"><h3 class="section-title">👥 Мои друзья</h3>${requests.length?`<h4>Входящие заявки</h4>${requests.map(r=>{const u=users.find(x=>x.id===r.fromUid);return `<div class="person">${avatar(u)}<b style="flex:1">${escapeHtml(u?.name||'Участник')}</b><button onclick="respondFriend('${r.id}',true)">Принять</button><button class="secondary" onclick="respondFriend('${r.id}',false)">Отклонить</button></div>`;}).join('')}`:''}${ids.length?ids.map(id=>users.find(u=>u.id===id)).filter(Boolean).map(u=>`<div class="person">${avatar(u)}<b style="flex:1">${escapeHtml(u.name)}</b><button class="secondary" onclick="openProfile('${u.id}')">Профиль</button><button class="secondary" onclick="openChat('${u.id}')">Написать</button></div>`).join(''):'<div class="empty">Список друзей пока пуст.</div>'}</div>`;return;}const list=currentView==='questions'?posts.filter(p=>(p.text||'').includes('?')):posts;content.innerHTML=renderPosts(list);}
+document.querySelectorAll('.navitem').forEach(b=>b.onclick=()=>{currentView=b.dataset.view;profileTarget=null;document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x===b));render();});
+$('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem('chilly_theme',dark?'dark':'light');$('#themeBtn').textContent=dark?'☀️':'🌙';};
+if(localStorage.getItem('chilly_theme')==='dark'){document.body.classList.add('dark');$('#themeBtn').textContent='☀️';}
+render();
+
+</script>
+</body>
+</html>
